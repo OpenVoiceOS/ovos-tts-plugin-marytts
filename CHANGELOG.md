@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.2.2a1](https://github.com/OpenVoiceOS/ovos-tts-plugin-marytts/tree/0.2.2a1) (2026-12-22)
+
+[Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-plugin-marytts/compare/0.2.1a2...0.2.2a1)
+
+**Merged pull requests:**
+
+- fix: accept ovos-plugin-manager 3 [\#47](https://github.com/OpenVoiceOS/ovos-tts-plugin-marytts/pull/47) ([openvoiceos-bot](https://github.com/openvoiceos-bot))
+
 ## [0.2.1a2](https://github.com/OpenVoiceOS/ovos-tts-plugin-marytts/tree/0.2.1a2) (2026-10-28)
 
 [Full Changelog](https://github.com/OpenVoiceOS/ovos-tts-plugin-marytts/compare/0.2.1a1...0.2.1a2)
