@@ -1,86 +1,69 @@
-# OVOS MaryTTS Plugin
+# ovos-tts-plugin-marytts
+<!-- agent-hint
+covers: what the MaryTTS TTS plugin does, how to install it, its mycroft.conf keys and one Python example
+source: ovos_tts_plugin_marytts/__init__.py, pyproject.toml
+generated: no
+verify: python3 docs/check_examples.py
+see: docs/index.md
+-->
 
-This is a text-to-speech (TTS) plugin for [OpenVoiceOS](https://github.com/OpenVoiceOS) that connects to a [MaryTTS](https://github.com/marytts/marytts) server. The plugin sends text to the MaryTTS server and returns the audio it gets back. You must install and run MaryTTS separately, on the same machine or on a different one.
+An [OpenVoiceOS](https://github.com/OpenVoiceOS) text-to-speech plugin that uses a [MaryTTS](https://github.com/marytts/marytts) server. The plugin sends the text to the server over HTTP and writes the WAV audio that the server returns. It synthesizes no audio itself, so you need a MaryTTS server on this machine or on your network.
 
 ## Install
 
 ```bash
-$ pip install ovos-tts-plugin-marytts
+uv pip install --prerelease=allow ovos-tts-plugin-marytts
 ```
+
+Run the command in the environment that runs OpenVoiceOS. The flag is necessary because the stable release does not match a language tag such as `en-US` to a server locale such as `en_US`.
 
 ## Configuration
 
+Start a [MaryTTS server](docs/server.md) first. Then add this block to `mycroft.conf` and restart OpenVoiceOS:
+
 ```json
-"tts": {
+{
+  "tts": {
     "module": "ovos-tts-plugin-marytts",
     "ovos-tts-plugin-marytts": {
-      "url": "http://0.0.0.0:59125",
-      "voice": "cmu-slt-hsmm"
+      "url": "http://localhost:59125"
     }
+  }
 }
 ```
 
-## Usage
+The plugin asks the server for its voice list when it loads. It does not load if `url` is missing or the server does not answer.
 
-Use the plugin directly, without OVOS, like this:
+| Key | Default | Effect |
+| :--- | :--- | :--- |
+| `url` | none (required) | The address of the server. The plugin adds `/voices` and `/process` to it, so write no `/` at the end. |
+| `voice` | `cmu-slt-hsmm` | The voice for each request. The server must list it. |
+| `lang` | the `lang` of `mycroft.conf` | The language of a request that gives none. |
+
+The default voice is an American English voice. The plugin sends the configured voice for each language, so for another language set `voice` to a voice of that language. See [Voices and languages](docs/voices.md).
+
+## Example
+
+This example needs a server at the address, with the default voice.
 
 ```python
 from ovos_tts_plugin_marytts import MaryTTS
 
-engine = MaryTTS(config={"url": "http://0.0.0.0:59125"})
-engine.get_tts("hello world", "test.wav")
+engine = MaryTTS(config={"url": "http://localhost:59125"})
+engine.get_tts("hello world", "hello.wav", lang="en-US")
 ```
 
-## Docker
+`get_tts` writes `hello.wav`.
 
-This repository also builds a container that serves the plugin behind [`ovos-tts-server`](https://github.com/OpenVoiceOS/ovos-tts-server), an ElevenLabs-compatible HTTP API, on port `9666`. The image is published to `ghcr.io/openvoiceos/ovos-tts-plugin-marytts`.
+## Documentation
 
-This plugin is a thin client. It forwards text to a separate MaryTTS Java server and returns the WAV file it gets back. The plugin container cannot synthesize speech on its own. It fails to serve requests unless you configure a reachable MaryTTS server URL, either with the `url` config key or with the `MARYTTS_URL` build argument (default `http://marytts:59125`).
-
-### Compose (recommended)
-
-The `docker-compose.yml` file in this repository wires both pieces together: a MaryTTS server sidecar (`synesthesiam/marytts:5.2`, with 19 HSMM voices for 8 languages, on port `59125`) and this plugin container, pointed at that sidecar.
-
-```bash
-$ docker compose up
-```
-
-The ElevenLabs-compatible API is then available at `http://localhost:9666`, backed by the MaryTTS server at `http://localhost:59125`.
-
-To use a different voice, or to point at your own MaryTTS server, rebuild the plugin image with the `MARYTTS_URL` and `MARYTTS_VOICE` build arguments:
-
-```bash
-$ docker build --build-arg MARYTTS_URL=http://my-marytts:59125 \
-               --build-arg MARYTTS_VOICE=dfki-spike-hsmm -t marytts-tts .
-```
-
-### The MaryTTS backend
-
-The [`synesthesiam/marytts`](https://github.com/synesthesiam/docker-marytts) image bundles HSMM voices for several languages and runs on `amd64`, `arm/v7`, and `arm64`.
-
-```bash
-$ docker run -it -p 59125:59125 synesthesiam/marytts:5.2
-```
-
-This may use a lot of RAM on a Raspberry Pi. Use the `--voice` flag to load only the voices you need, and list the available voices with `--voices`:
-
-```bash
-$ docker run -it -p 59125:59125 synesthesiam/marytts:5.2 --voice cmu-slt-hsmm --voice cmu-rms-hsmm
-$ docker run -it synesthesiam/marytts:5.2 --voices
-```
-
-## Related projects
-
-- [OpenVoiceOS/ovos-tts-server](https://github.com/OpenVoiceOS/ovos-tts-server) — the ElevenLabs-compatible HTTP API this plugin's container serves behind.
-- [MaryTTS](https://github.com/marytts/marytts) — the backend TTS engine this plugin connects to.
-
-## Compatible projects
-
-A few TTS server projects offer MaryTTS-compatible APIs and work with this plugin.
-
-- [Larynx](https://github.com/rhasspy/larynx#marytts-compatible-api)
-- [OpenTTS](https://github.com/synesthesiam/opentts#marytts-compatible-endpoint)
+| Page | What you get there |
+| :--- | :--- |
+| [The MaryTTS server](docs/server.md) | how to run a server, the requests that the plugin sends, and other servers |
+| [Voices and languages](docs/voices.md) | how the plugin picks the voice and the locale |
+| [Container image](docs/docker.md) | the plugin behind an HTTP server, with Docker Compose |
+| [OpenVoiceOS technical manual](https://openvoiceos.github.io/beta-technical-manual/tts-plugins-reference/) | the reference of the OpenVoiceOS text-to-speech plugins |
 
 ## License
 
-This project is licensed under the Apache License 2.0. See [LICENSE](LICENSE) for the full text.
+[Apache License 2.0](LICENSE).
