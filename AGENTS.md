@@ -23,7 +23,7 @@ uvx ruff check                # .github/workflows/lint.yml
 python3 docs/check_examples.py
 ```
 
-The lint job reports findings and does not block a merge.
+The lint job reports ruff findings and does not fail on them. It fails when actionlint finds a problem in `.github/workflows/`.
 
 Other pull request checks: `opm-check.yml` (the entry point loads), `license_check.yml`, `pip_audit.yml`, `repo-health.yml` and `release-preview.yml`. `docker.yml` builds the image when `Dockerfile`, `.dockerignore`, `pyproject.toml` or the workflow changes.
 

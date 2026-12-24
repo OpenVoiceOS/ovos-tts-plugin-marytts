@@ -65,7 +65,11 @@ The plugin declares no SSML tags, so `ovos-audio` removes the SSML tags before t
 
 ## Other servers
 
-[Larynx](https://github.com/rhasspy/larynx#marytts-compatible-api) and [OpenTTS](https://github.com/synesthesiam/opentts#marytts-compatible-endpoint) describe MaryTTS-compatible APIs. Set `url` to the address of that API. The server must answer the two requests above, with four fields on each line of `/voices`.
+Another server must answer the two requests above, with four fields on each line of `/voices`.
+
+[Larynx](https://github.com/rhasspy/larynx#marytts-compatible-api) has a MaryTTS-compatible API with four fields on each line of `/voices`. Set `url` to the address of that API. Set `voice` to the first field of a line, with the quality suffix. The default voice is not a Larynx voice.
+
+[OpenTTS](https://github.com/synesthesiam/opentts#marytts-compatible-endpoint) does not work with this plugin. Its `/voices` answer has only the voice name on each line, so the plugin stops the load with `ValueError`.
 
 ---
 [Home](index.md) · [Next →](voices.md)

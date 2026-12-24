@@ -58,7 +58,13 @@ for node in ast.walk(cls):
 rows = {r[0]: r[1] for r in table(README, "| Key | Default | Effect |")}
 check("README.md: config keys", sorted(keys | {"lang"}), sorted(rows))
 check("README.md: default of voice", defaults["voice"], rows.get("voice"))
-check("README.md: url is required", True, rows.get("url") == "none (required)")
+init = list(ast.walk(methods["__init__"]))
+url_required = any(
+    isinstance(n, ast.Assign) and ast.unparse(n) == "self.url = config.get('url')" for n in init
+) and any(
+    isinstance(n, ast.If) and ast.unparse(n.test) == "not self.url" and isinstance(n.body[0], ast.Raise)
+    for n in init)
+check("README.md: url is required", url_required, rows.get("url") == "none (required)")
 check("voices.md: default voice", True, f"or else `{defaults['voice']}`" in VOICES)
 
 # the mycroft.conf block: only the entry point name and keys that the plugin reads
